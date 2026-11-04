@@ -216,3 +216,5 @@ export PATH="$PATH:/home/imad/.lmstudio/bin"
 
 # GitHub Copilot CLI: always start in autopilot mode with full access to ~/Projects
 alias copilot="gh copilot --autopilot --allow-all --add-dir ~/Projects"
+# Added by Kiro CLI
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="${PATH:+$PATH:}$HOME/.local/bin" ;; esac
