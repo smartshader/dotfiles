@@ -1,3 +1,10 @@
+# OPENSPEC:START
+# OpenSpec shell completions configuration
+fpath=('/Users/imad/.zsh/completions' $fpath)
+autoload -Uz compinit
+compinit
+# OPENSPEC:END
+
 # dotfiles
 DOTFILES_DIR="$HOME/Projects/personal/dotfiles"
 
