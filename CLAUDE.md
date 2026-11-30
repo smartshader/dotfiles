@@ -18,6 +18,7 @@ dotfiles/
 │   ├── 30-claude.sh           # claude code CLI
 │   ├── 35-git.sh              # global gitignore
 │   ├── 40-macos-defaults.sh   # macOS-only system defaults
+│   ├── 42-keep-awake.sh       # macOS-only: load/restart the keep-awake launchd agent
 │   ├── 45-gcloud.sh           # gcloud CLI on Linux (mac uses brew cask)
 │   ├── 50-ghostty.sh          # ghostty on Fedora via COPR (mac uses brew cask, skipped on debian)
 │   ├── 55-slack.sh            # slack on Fedora via flathub
@@ -30,6 +31,7 @@ dotfiles/
 │   └── 90-marka.sh            # marka on Fedora via gh release download (RPM)
 ├── ghostty/                   # macOS only (terminal emulator)
 ├── git/                       # .gitignore-global
+├── keep-awake/                # macOS only: keep-awake.sh + its LaunchAgent (awake on AC in working hours or while agents run)
 ├── nvim/                      # neovim config (init.lua)
 ├── starship/                  # prompt config
 ├── tmux/                      # tmux config
