@@ -34,7 +34,7 @@ dotfiles/
 ├── git/                       # .gitignore-global
 ├── keep-awake/                # macOS only: keep-awake.sh + its LaunchAgent (awake on AC in working hours or while agents run)
 ├── nvim/                      # neovim config (init.lua)
-├── repo-sync/                 # macOS only: repo-sync.sh + its LaunchAgent (08:00 daily fetch + fast-forward of the folders listed in the script; paths missing on a machine are skipped)
+├── repo-sync/                 # macOS only: repo-sync.sh + its LaunchAgent (08:00 daily fetch + fast-forward of every repo found recursively under the root folders listed in the script, skipping node_modules/build dirs and linked git worktrees; roots missing on a machine are skipped)
 ├── starship/                  # prompt config
 ├── tmux/                      # tmux config
 └── zsh/                       # .zshrc

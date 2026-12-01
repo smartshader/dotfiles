@@ -9,13 +9,17 @@ export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=15"
 
 LOG="$HOME/Library/Logs/repo-sync.log"
 
-# A folder that is itself a repo is updated; so is every repo directly inside a folder ending in /*.
+# Every repo found anywhere under these folders is updated, including repos nested inside other repos.
+# Linked git worktrees are left alone: the agent working in each one manages it.
 # Paths from every machine go here: one that does not exist on this machine is passed over silently.
-TARGETS=(
-  "$HOME/Projects/personal/*"
-  "$HOME/Projects/touchtunes/soundwave-workspace"
-  "$HOME/Projects/touchtunes/soundwave-workspace/repos/*"
+ROOTS=(
+  "$HOME/Projects/personal"
+  "$HOME/Projects/platform"
+  "$HOME/Projects/touchtunes"
 )
+
+# Directories never searched for repos: dependency, build and cache output.
+PRUNE=(node_modules .venv venv vendor target dist build .terraform .cache)
 
 updated=0; current=0; skipped=0; failed=0
 
@@ -51,11 +55,32 @@ mkdir -p "$(dirname "$LOG")"
 exec >>"$LOG" 2>&1
 echo "== $(date '+%Y-%m-%d %H:%M') =="
 
-for target in "${TARGETS[@]}"; do
-  # unquoted on purpose so a trailing /* expands
-  for dir in $target; do
-    [ -e "$dir/.git" ] && sync_repo "$dir"
-  done
+prune_expr=()
+for name in "${PRUNE[@]}"; do
+  prune_expr+=(${prune_expr[@]:+-o} -name "$name")
+done
+
+is_worktree() {
+  local git_dir common_dir
+  git_dir="$(cd "$1" && git rev-parse --path-format=absolute --git-dir 2>/dev/null)"
+  common_dir="$(cd "$1" && git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"
+  [ -n "$git_dir" ] && [ "$git_dir" != "$common_dir" ]
+}
+
+for root in "${ROOTS[@]}"; do
+  [ -d "$root" ] || continue
+  worktree=""
+  # Process substitution keeps the loop in this shell so sync_repo's counters survive.
+  # C-locale sort lists a worktree before anything nested inside it.
+  while IFS= read -r gitpath; do
+    dir="$(dirname "$gitpath")"
+    # Linked worktrees, and anything nested in them, belong to the agent working there.
+    [ -n "$worktree" ] && [[ "$dir/" == "$worktree/"* ]] && continue
+    if is_worktree "$dir"; then
+      worktree="$dir"; continue
+    fi
+    sync_repo "$dir"
+  done < <(find "$root" -type d \( "${prune_expr[@]}" \) -prune -o -name .git -prune -print 2>/dev/null | LC_ALL=C sort)
 done
 
 echo "updated=$updated up-to-date=$current skipped=$skipped failed=$failed"
