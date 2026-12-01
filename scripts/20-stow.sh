@@ -7,9 +7,9 @@ if [[ "$DISTRO" == "macos" || "$DISTRO" == "fedora" ]]; then
   STOW_PACKAGES+=(ghostty)
 fi
 
-# keep-awake is a launchd agent built on caffeinate and pmset
+# keep-awake and repo-sync are launchd agents
 if [[ "$DISTRO" == "macos" ]]; then
-  STOW_PACKAGES+=(keep-awake)
+  STOW_PACKAGES+=(keep-awake repo-sync)
 fi
 
 cd "$DOTFILES_DIR"

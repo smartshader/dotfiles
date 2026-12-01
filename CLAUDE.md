@@ -19,6 +19,7 @@ dotfiles/
 │   ├── 35-git.sh              # global gitignore
 │   ├── 40-macos-defaults.sh   # macOS-only system defaults
 │   ├── 42-keep-awake.sh       # macOS-only: load/restart the keep-awake launchd agent
+│   ├── 43-repo-sync.sh        # macOS-only: load the daily repo-sync launchd agent
 │   ├── 45-gcloud.sh           # gcloud CLI on Linux (mac uses brew cask)
 │   ├── 50-ghostty.sh          # ghostty on Fedora via COPR (mac uses brew cask, skipped on debian)
 │   ├── 55-slack.sh            # slack on Fedora via flathub
@@ -33,6 +34,7 @@ dotfiles/
 ├── git/                       # .gitignore-global
 ├── keep-awake/                # macOS only: keep-awake.sh + its LaunchAgent (awake on AC in working hours or while agents run)
 ├── nvim/                      # neovim config (init.lua)
+├── repo-sync/                 # macOS only: repo-sync.sh + its LaunchAgent (08:00 daily fetch + fast-forward of the folders listed in the script; paths missing on a machine are skipped)
 ├── starship/                  # prompt config
 ├── tmux/                      # tmux config
 └── zsh/                       # .zshrc
