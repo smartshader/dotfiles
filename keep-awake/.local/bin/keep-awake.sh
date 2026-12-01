@@ -1,6 +1,6 @@
 #!/bin/bash
 # Keeps a Mac on AC power from idle-sleeping during working hours, and outside them for as
-# long as an Orca or Claude Code agent is still busy. Each pass takes a short caffeinate
+# long as an Orca, Claude Code or Copilot CLI agent is still busy. Each pass takes a short caffeinate
 # hold; when nothing calls for one the holds lapse and the Mac sleeps on its normal schedule.
 # On battery it never holds.
 
@@ -8,6 +8,8 @@ export PATH="/usr/bin:/bin:/usr/sbin:/opt/homebrew/bin"
 
 ORCA=/Applications/Orca.app/Contents/Resources/bin/orca
 CLAUDE_SESSIONS="$HOME/.claude/projects"
+# `copilot` and `gh copilot` are the same CLI and share this folder.
+COPILOT_SESSIONS="$HOME/.copilot/session-state"
 LOG="$HOME/Library/Logs/keep-awake.log"
 CHECK_SECONDS=60
 # Longer than one pass, so a gap between one agent finishing and the next starting does not let the Mac sleep.
@@ -57,11 +59,20 @@ claude_agents_busy() {
   return 1
 }
 
+# Copilot CLI writes to its session folder while it works. Its files do not say whether a turn
+# finished, so recent activity is the only signal: a session counts as busy until it has been
+# quiet for the waiting limit. A machine without Copilot CLI has no folder and never counts.
+copilot_agents_busy() {
+  [ -d "$COPILOT_SESSIONS" ] || return 1
+  [ -n "$(find "$COPILOT_SESSIONS" -type f -mmin "-$WAITING_MINUTES" 2>/dev/null | head -n 1)" ]
+}
+
 why_awake() {
   on_ac_power || return 0
   if in_working_hours; then echo "working hours"
   elif orca_agents_busy; then echo "Orca agents busy"
   elif claude_agents_busy; then echo "Claude Code agents busy"
+  elif copilot_agents_busy; then echo "Copilot CLI agents busy"
   fi
 }
 
