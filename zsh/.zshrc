@@ -72,6 +72,8 @@ esac
 
 # rust
 export PATH="$HOME/.cargo/bin:$PATH"
+# brew's rustup is keg-only, so cargo and rustc are not linked into the brew bin
+export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 
 # llvm
 export PATH="$(brew --prefix llvm 2>/dev/null)/bin:$PATH"
